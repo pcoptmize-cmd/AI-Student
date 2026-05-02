@@ -1,3 +1,3 @@
-# Welcome to your Lovable project
+# AI-Student
 
-TODO: Document your project here
+هذا هو ملف README الخاص بمشروع AI-Student. يمكنك تحديث هذا الملف بمزيد من التفاصيل حول المشروع لاحقًا.
