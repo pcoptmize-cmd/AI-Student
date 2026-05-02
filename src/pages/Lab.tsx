@@ -231,6 +231,32 @@ export default function Lab() {
     toast.success("تم الحذف");
   };
 
+  /**
+   * Delete the entire conversation (all messages in this conversation_id).
+   */
+  const deleteFullConversation = async () => {
+    if (!user || !conversationId) return;
+    if (!window.confirm("هل أنت متأكد من حذف الدردشة كاملة؟ لا يمكن التراجع عن هذا.")) return;
+    try {
+      const { error } = await supabase
+        .from("chat_messages")
+        .delete()
+        .eq("conversation_id", conversationId)
+        .eq("user_id", user.id);
+      if (error) {
+        toast.error("تعذر حذف الدردشة");
+        return;
+      }
+      setMessages([]);
+      await loadConversationList();
+      startNewChat();
+      toast.success("تم حذف الدردشة كاملة");
+    } catch (err) {
+      console.error(err);
+      toast.error("حدث خطأ أثناء حذف الدردشة");
+    }
+  };
+
   /** Handle file selection: extract content based on type. */
   const handleFile = async (file: File) => {
     setIsExtracting(true);
@@ -452,6 +478,7 @@ export default function Lab() {
             currentId={conversationId}
             onOpen={openConversation}
             onNew={startNewChat}
+            onDelete={() => void loadConversationList()}
           />
         </aside>
 
@@ -476,6 +503,7 @@ export default function Lab() {
                 currentId={conversationId}
                 onOpen={openConversation}
                 onNew={startNewChat}
+                onDelete={() => void loadConversationList()}
               />
             </div>
           </div>
@@ -498,6 +526,17 @@ export default function Lab() {
                 اكتب أو ارفع ملفك واختر ما تريد فعله
               </p>
             </div>
+            {!isEmpty && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => void deleteFullConversation()}
+                className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                title="حذف الدردشة كاملة"
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            )}
             {/* Spacer to keep the title centered on mobile. */}
             <div className="w-9 md:hidden" />
           </div>
@@ -729,12 +768,38 @@ function ConversationList({
   currentId,
   onOpen,
   onNew,
+  onDelete,
 }: {
   conversations: Conversation[];
   currentId: string;
   onOpen: (id: string) => void;
   onNew: () => void;
+  onDelete: () => void;
 }) {
+  const { user } = useAuth();
+
+  const deleteConversation = async (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!user) return;
+    if (!window.confirm("هل تريد حذف هذه المحادثة؟")) return;
+    try {
+      const { error } = await supabase
+        .from("chat_messages")
+        .delete()
+        .eq("conversation_id", id)
+        .eq("user_id", user.id);
+      if (error) {
+        toast.error("تعذر حذف المحادثة");
+        return;
+      }
+      toast.success("تم حذف المحادثة");
+      onDelete();
+    } catch (err) {
+      console.error(err);
+      toast.error("حدث خطأ أثناء الحذف");
+    }
+  };
+
   return (
     <div className="flex h-full flex-col rounded-2xl border border-border/60 bg-card/50 p-3">
       <Button
@@ -754,19 +819,30 @@ function ConversationList({
             </p>
           )}
           {conversations.map((conv) => (
-            <button
+            <div
               key={conv.id}
-              onClick={() => onOpen(conv.id)}
               className={cn(
-                "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-right text-sm transition-colors",
+                "group flex w-full items-center gap-2 rounded-lg px-3 py-2 text-right text-sm transition-colors",
                 conv.id === currentId
                   ? "bg-secondary text-foreground"
                   : "text-muted-foreground hover:bg-secondary/60"
               )}
             >
-              <MessageSquare className="h-4 w-4 shrink-0" />
-              <span className="truncate">{conv.title}</span>
-            </button>
+              <button
+                onClick={() => onOpen(conv.id)}
+                className="flex flex-1 items-center gap-2 text-right"
+              >
+                <MessageSquare className="h-4 w-4 shrink-0" />
+                <span className="truncate">{conv.title}</span>
+              </button>
+              <button
+                onClick={(e) => void deleteConversation(conv.id, e)}
+                className="hidden h-6 w-6 items-center justify-center rounded text-destructive/70 hover:text-destructive hover:bg-destructive/10 group-hover:flex"
+                title="حذف المحادثة"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
           ))}
         </div>
       </ScrollArea>

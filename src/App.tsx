@@ -6,7 +6,7 @@
  */
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { HashRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -21,6 +21,7 @@ import Study from "./pages/Study";
 import Planner from "./pages/Planner";
 import Faq from "./pages/Faq";
 import NotFound from "./pages/NotFound";
+import Contact from "./pages/Contact";
 
 const queryClient = new QueryClient();
 
@@ -30,53 +31,54 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        <BrowserRouter>
-          <AuthProvider>
-            <Routes>
-              {/* Public routes */}
-              <Route path="/" element={<Home />} />
-              <Route path="/auth" element={<AuthPage />} />
-              <Route path="/faq" element={<Faq />} />
+        <HashRouter>
+           <AuthProvider>
+             <Routes>
+               {/* Public routes */}
+               <Route path="/" element={<Home />} />
+               <Route path="/auth" element={<AuthPage />} />
+               <Route path="/faq" element={<Faq />} />
+               <Route path="/contact" element={<Contact />} />
 
-              {/* Protected routes */}
-              <Route
-                path="/lab"
-                element={
-                  <ProtectedRoute>
-                    <Lab />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/archive"
-                element={
-                  <ProtectedRoute>
-                    <Archive />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/study/:id"
-                element={
-                  <ProtectedRoute>
-                    <Study />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/planner"
-                element={
-                  <ProtectedRoute>
-                    <Planner />
-                  </ProtectedRoute>
-                }
-              />
+               {/* Protected routes */}
+               <Route
+                 path="/lab"
+                 element={
+                   <ProtectedRoute>
+                     <Lab />
+                   </ProtectedRoute>
+                 }
+               />
+               <Route
+                 path="/archive"
+                 element={
+                   <ProtectedRoute>
+                     <Archive />
+                   </ProtectedRoute>
+                 }
+               />
+               <Route
+                 path="/study/:id"
+                 element={
+                   <ProtectedRoute>
+                     <Study />
+                   </ProtectedRoute>
+                 }
+               />
+               <Route
+                 path="/planner"
+                 element={
+                   <ProtectedRoute>
+                     <Planner />
+                   </ProtectedRoute>
+                 }
+               />
 
-              {/* Catch-all */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </AuthProvider>
-        </BrowserRouter>
+               {/* Catch-all */}
+               <Route path="*" element={<NotFound />} />
+             </Routes>
+           </AuthProvider>
+        </HashRouter>
       </TooltipProvider>
     </ThemeProvider>
   </QueryClientProvider>
